@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>ZARCAM GESTIÓN – Análisis de situación, contexto y riesgos</title>
+<style>
+:root{
+  --bg1:#06102a; --bg2:#0b2e64; --cyan:#38bdf8; --cyan2:#67e8f9;
+  --ink:#eaf2ff; --stroke:rgba(255,255,255,.14);
+  --glass:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--ink);
+  background:
+    radial-gradient(1000px 700px at 12% 10%, rgba(56,189,248,.25), transparent 58%),
+    radial-gradient(900px 680px at 85% 22%, rgba(103,232,249,.18), transparent 55%),
+    radial-gradient(900px 900px at 60% 96%, rgba(148,163,184,.14), transparent 58%),
+    linear-gradient(135deg,var(--bg1),var(--bg2) 45%, #e5e7eb 170%);
+  overflow-x:hidden;
+}
+.shape{position:fixed; width:520px; height:520px; border-radius:34% 66% 58% 42% / 52% 40% 60% 48%;
+  background:linear-gradient(135deg, rgba(56,189,248,.16), rgba(30,64,175,.10));
+  opacity:.9; z-index:-1; animation: float 11s ease-in-out infinite;
+}
+.shape.s1{top:-160px; left:-160px;}
+.shape.s2{bottom:-190px; right:-210px; animation-delay:-3.2s;}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(18px,14px) rotate(9deg)}}
+
+.wrap{max-width:1240px; margin:0 auto; padding:44px 26px 70px;}
+
+.header{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap;}
+.hgroup h1{margin:0; font-size:52px; line-height:1.02; letter-spacing:.02em; text-transform:uppercase;}
+.hgroup h2{margin:8px 0 0; font-size:18px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan2);}
+.meta{display:flex; gap:10px; flex-wrap:wrap;}
+.chip{background:var(--glass); border:1px solid var(--stroke); padding:10px 12px; border-radius:14px; box-shadow:0 10px 22px rgba(0,0,0,.18); font-size:13px; color:rgba(255,255,255,.86);}
+
+.grid{margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;}
+.card{position:relative; overflow:hidden; cursor:pointer; border-radius:24px;
+  background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+  border:1px solid var(--stroke); box-shadow: 0 18px 40px rgba(0,0,0,.28);
+  padding:18px 18px 16px; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  backdrop-filter: blur(8px);
+}
+.card:after{content:''; position:absolute; inset:-60px -60px auto auto; width:220px; height:220px; border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, rgba(96,165,250,.25), transparent 65%);
+  pointer-events:none;
+}
+.card:hover{transform:translateY(-4px) scale(1.01); box-shadow:0 28px 60px rgba(0,0,0,.38); border-color: rgba(56,189,248,.35);}
+.card .k{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.72)}
+.card .t{margin-top:10px; font-size:20px; font-weight:900; letter-spacing:.08em; text-transform:uppercase;}
+.card .d{margin-top:8px; color:rgba(255,255,255,.78); font-size:13px; line-height:1.4}
+.badge{display:inline-flex; align-items:center; gap:8px; margin-top:14px;}
+.bdot{width:10px; height:10px; border-radius:4px; background:linear-gradient(135deg, var(--cyan), #1e40af); box-shadow:0 0 0 6px rgba(56,189,248,.10);}
+.btxt{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.78)}
+
+.page{display:none;}
+.page.active{display:block;}
+
+.topbar{margin-top:24px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;}
+.nav{display:flex; gap:10px; flex-wrap:wrap;}
+.btn{border:none; border-radius:16px; padding:12px 16px; cursor:pointer; font-weight:900; letter-spacing:.06em;
+  background:rgba(255,255,255,.08); color:rgba(255,255,255,.92); border:1px solid var(--stroke);
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.btn:hover{border-color: rgba(56,189,248,.35); background:rgba(56,189,248,.10); transform: translateY(-1px);}
+.btn.primary{background:linear-gradient(135deg,#1e40af,#38bdf8); border: none;}
+.btn.primary:hover{filter:brightness(1.05);}
+
+.section-title{margin:18px 0 6px; font-size:40px; font-weight:950; letter-spacing:-.02em;}
+.section-sub{margin:0; color:rgba(255,255,255,.72); max-width:900px;}
+
+.acc{margin-top:14px; border-radius:22px; border:1px solid var(--stroke); background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+  box-shadow: 0 18px 40px rgba(0,0,0,.22); overflow:hidden; backdrop-filter: blur(8px);
+}
+.acc summary{list-style:none; cursor:pointer; padding:16px 16px; font-weight:950; letter-spacing:.08em; text-transform:uppercase;
+  display:flex; align-items:center; gap:10px;}
+.acc summary::-webkit-details-marker{display:none;}
+.acc-dot{width:10px; height:10px; border-radius:4px; background:linear-gradient(135deg, var(--cyan), #1e40af);}
+.acc-body{padding:0 16px 16px; display:grid; gap:12px;}
+.subcard{border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.06); border-radius:18px; padding:14px 14px 12px;}
+.substack{margin-top:14px; display:grid; gap:12px;}
+.subttl{font-weight:900; letter-spacing:.10em; text-transform:uppercase; font-size:12px; color:rgba(255,255,255,.78); margin-bottom:8px;}
+.bullets{margin:0; padding-left:18px; color:rgba(255,255,255,.90); line-height:1.5;}
+.bullets li{margin:7px 0;}
+
+.pi-tools{margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+.pi-search{flex:1; min-width:260px; max-width:520px; padding:12px 14px; border-radius:16px;
+  border:1px solid var(--stroke); background:rgba(255,255,255,.06); color:rgba(255,255,255,.92);
+  outline:none; box-shadow:0 10px 22px rgba(0,0,0,.18);
+}
+.pi-search::placeholder{color:rgba(255,255,255,.55)}
+
+.pi-grid{margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px;}
+.pi-card{border-radius:22px; border:1px solid var(--stroke); background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+  box-shadow: 0 18px 40px rgba(0,0,0,.22); overflow:hidden; backdrop-filter: blur(8px);
+}
+.pi-card summary{list-style:none; cursor:pointer; padding:16px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.pi-card summary::-webkit-details-marker{display:none;}
+.pi-name{font-weight:400; letter-spacing:.06em; text-transform:uppercase; font-size:13px;}
+.pi-chip{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.75); padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);}
+.pi-body{padding:0 16px 16px; color:rgba(255,255,255,.90); line-height:1.55;}
+.pi-body p{margin:10px 0 0;}
+
+.note{margin-top:18px; color:rgba(255,255,255,.55); font-size:12px;}
+
+/* === Contexto visual === */
+#contexto_externo .subcard{background:linear-gradient(135deg,rgba(37,99,235,.30),rgba(37,99,235,.12));border:1px solid rgba(147,197,253,.55);} 
+#contexto_externo .subttl{color:#7dd3fc;} #contexto_externo .bullets li{color:#e0f2fe;}
+#contexto_interno .subcard{background:linear-gradient(135deg,rgba(22,163,74,.30),rgba(22,163,74,.12));border:1px solid rgba(134,239,172,.55);} 
+#contexto_interno .subttl{color:#86efac;} #contexto_interno .bullets li{color:#dcfce7;}
+
+@media (max-width:640px){
+ #contexto_externo .subcard{background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(37,99,235,.08));border-color:rgba(147,197,253,.35);} 
+ #contexto_externo .subttl{color:#bae6fd;} #contexto_externo .bullets li{color:#eef6ff;}
+ #contexto_interno .subcard{background:linear-gradient(135deg,rgba(22,163,74,.18),rgba(22,163,74,.08));border-color:rgba(134,239,172,.35);} 
+ #contexto_interno .subttl{color:#bbf7d0;} #contexto_interno .bullets li{color:#f0fdf4;}
+}
+
+.pi-group-title{margin:32px 0 12px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);} 
+.pi-box-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;} 
+.pi-box{background:#155e7f;border-radius:14px;padding:26px 10px;text-align:center;font-weight:900;letter-spacing:.12em;cursor:pointer;color:#fff;}
+.sheet-clean{max-width:1000px;margin:40px auto;background:#ffffff;color:#0b1220;padding:48px 56px 60px;} 
+.sheet-clean h1{text-align:center;font-size:44px;} .sheet-clean h2{margin-top:42px;font-size:20px;letter-spacing:.12em;color:#38bdf8;} .sheet-p{font-size:15px;line-height:1.6;}
+
+/* ===== PARTES INTERESADAS – ÚNICAMENTE COLORES ===== */
+#partes .pi-box{
+  background-color: #0f4c66; /* azul profundo */
+  color: #eaf6ff;           /* texto claro */
+}
+#partes .pi-box:hover{
+  background-color: #176b8c;
+}
+
+
+
+/* ===== HOME – Layout 3 + 2 (RIESGOS y OPORTUNIDADES mismo nivel) ===== */
+@media (min-width:1100px){
+  #home .grid{ grid-template-columns: repeat(3, minmax(240px,1fr)); }
+}
+
+/* ===== HOME – todas las tarjetas del mismo tamaño ===== */
+#home .card{ height:210px; display:flex; flex-direction:column; }
+#home .card .d{ flex-grow:1; }
+
+</style>
+</head>
+<body>
+<div class='shape s1'></div>
+<div class='shape s2'></div>
+
+<div class='wrap'>
+
+  <div id='home' class='page active'>
+    <div class='header'>
+      <div class='hgroup'>
+        <h1>ZARCAM GESTIÓN</h1>
+        <h2>Análisis de situación, contexto y riesgos</h2>
+      </div>
+      <div class='meta'>
+        
+      </div>
+    </div>
+
+    <div class='grid'><div class='card' onclick="showPage('contexto_externo')">
+        <div class='k'>Acceso 1</div>
+        <div class='t'>CONTEXTO EXTERNO</div>
+        <div class='d'>Factores externos relevantes (económico, regulatorio, tecnológico, ambiental/social).</div>
+        <div class='badge'><span class='bdot'></span><span class='btxt'>Ver análisis</span></div>
+      </div><div class='card' onclick="showPage('contexto_interno')">
+        <div class='k'>Acceso 2</div>
+        <div class='t'>CONTEXTO INTERNO</div>
+        <div class='d'>Factores internos del servicio de transporte y almacenamiento.</div>
+        <div class='badge'><span class='bdot'></span><span class='btxt'>Ver análisis</span></div>
+      </div><div class='card' onclick="showPage('partes')">
+        <div class='k'>Acceso 3</div>
+        <div class='t'>PARTES INTERESADAS</div>
+        <div class='d'>Partes interesadas clave y expectativas principales.</div>
+        <div class='badge'><span class='bdot'></span><span class='btxt'>Ver detalle</span></div>
+      </div><div class='card' onclick="openLink('https://zarcam.sharepoint.com/:x:/s/SGI/otradocumentacion/IQBGbQtL4YMMTqNVU_59Uq11AVZlIPlxk59bUwGYgNEbak4?e=iq3uxF')">
+        <div class='k'>Acceso 5</div>
+        <div class='t'>RIESGOS</div>
+        <div class='d'>Abrir archivo oficial publicado en SharePoint.</div>
+        <div class='badge'><span class='bdot'></span><span class='btxt'>Abrir SharePoint</span></div>
+      </div><div class='card' onclick="openLink('https://zarcam.sharepoint.com/:x:/s/SGI/otradocumentacion/IQBGbQtL4YMMTqNVU_59Uq11AVZlIPlxk59bUwGYgNEbak4?e=iq3uxF')">
+        <div class='k'>Acceso 4</div>
+        <div class='t'>OPORTUNIDADES</div>
+        <div class='d'>Abrir archivo oficial publicado en SharePoint.</div>
+        <div class='badge'><span class='bdot'></span><span class='btxt'>Abrir SharePoint</span></div>
+      </div></div>
+
+    <div class='note'>Los bloques OPORTUNIDADES y RIESGOS redirigen al documento publicado en SharePoint (URL provista).</div>
+  </div>
+
+  <div id='contexto_externo' class='page'>
+    <div class='topbar'>
+      <div>
+        <div class='section-title'>CONTEXTO EXTERNO</div>
+        <p class='section-sub'>Información tomada de la sección “Contexto Externo” de la solapa “1. Contexto de la Organización”.</p>
+      </div>
+      <div class='nav'>
+        <button class='btn' onclick="showPage('home')">Inicio</button>
+        <button class='btn primary' onclick="showPage('contexto_interno')">Contexto Interno</button>
+        <button class='btn' onclick="showPage('partes')">Partes Interesadas</button>
+      </div>
+    </div>
+    <details class='acc' open><summary><span class='acc-dot'></span>Contexto Externo</summary><div class='acc-body'><div class='subcard'><div class='subttl'>Económico y país</div><ul class='bullets'><li>Inflación cambiante y variabilidad en costos operativos (combustibles, repuestos, alquileres, seguros, etc.), que impactan en la planificación financiera.</li><li>Permanencia de ciertas Restricciones cambiarias y demoras en importaciones de repuestos críticos.</li><li>Inestabilidad en el poder adquisitivo que afecta la disponibilidad y retención de personal calificado.</li></ul></div><div class='subcard'><div class='subttl'>Regulatorio y normativo</div><ul class='bullets'><li>Requerimientos estrictos para transporte de cargas peligrosas (Ley 24449, CNRT, Sec. Transporte, etc.).</li><li>Legislación provincial y municipal variable (regulaciones que aplican en una proviencia y en otras no).</li><li>Exigencias crecientes de auditorías de clientes multinacionales.</li></ul></div><div class='subcard'><div class='subttl'>Tecnológico</div><ul class='bullets'><li>Avance de telemetría, geolocalización y herramientas de detección de hábitos de conducción.</li><li>Transformación digital en documentación fiscal, aduanera y trazabilidad.</li><li>Avances en IA (Inteligencia Artificail) y necesidad de incorporación de manera transversal.</li></ul></div><div class='subcard'><div class='subttl'>Ambiental y social</div><ul class='bullets'><li>Creciente demanda de prácticas sostenibles por parte de clientes y comunidades.</li><li>Riesgo reputacional ante incidentes ambientales o viales.</li></ul></div></div></details>
+  </div>
+
+  
+<div id='contexto_interno' class='page'>
+  <div class='topbar'>
+    <div>
+      <div class='section-title'>CONTEXTO INTERNO</div>
+      <p class='section-sub'>Información tomada de la sección “Contexto Interno” de la solapa “1. Contexto de la Organización”.</p>
+    </div>
+    <div class='nav'>
+      <button class='btn' onclick="showPage('home')">Inicio</button>
+      <button class='btn primary' onclick="showPage('contexto_externo')">Contexto Externo</button>
+      <button class='btn' onclick="showPage('partes')">Partes Interesadas</button>
+    </div>
+  </div>
+
+  <details class='acc' open>
+    <summary><span class='acc-dot'></span>Servicio de Transporte</summary>
+    <div class='acc-body'>
+      <p>El servicio de transporte de ZARCAM comprende operaciones de cargas generales y peligrosas, con flota propia y tercerizada, y una fuerte interacción con clientes de la industria química y agro. Los factores internos que impactan en la calidad, seguridad y eficiencia del servicio son los siguientes:</p>
+      <div class='subcard'><div class='subttl'>Infraestructura, flota y equipamiento</div><ul class='bullets'><li>La flota propia presenta diversos tipos de unidades (chasis, semi remolques, tanques, unidades específicas para peligrosos), con una antigüedad de 6,5 años y nivel de equipamiento variable.</li><li>Existen diferencias en la condición operativa de flota propia vs. flota tercerizada, lo que afecta la uniformidad del servicio.</li></ul></div>
+      <div class='subcard'><div class='subttl'>Organización del personal y competencias</div><ul class='bullets'><li>La operación depende fuertemente de choferes especializados, con competencias técnicas en transporte de sustancias peligrosas, conducción defensiva y procedimientos de clientes.</li><li>La rotación laboral en el sector transporte impacta la estabilidad operativa y requiere capacitación continua.</li><li>La coordinación entre áreas de Administración, Tráfico, Seguridad Vial y Operaciones debe ser fluida para garantizar cumplimiento documental y operativo.</li></ul></div>
+      <div class='subcard'><div class='subttl'>Otros</div><ul class='bullets'><li>Los procesos clave incluyen: planificación de viajes, asignación de unidades, control documental, inspecciones previas, carga, traslado, entrega y cierre del viaje.</li><li>La estandarización y cumplimiento de procedimientos puede variar por tipo de flota (propia/tercerizada).</li><li>Persisten algunas prácticas manuales (planillas, mensajes de WhatsApp, controles no digitalizados) que generan riesgo de errores y pérdida de información.</li><li>El servicio está expuesto a riesgos críticos como: estado de las rutas, maniobras en planta, fatiga de conductores y manipulación de cargas peligrosas.</li><li>La cultura de seguridad vial es sólida, pero requiere estandarización más estricta entre choferes propios y terceros.</li><li>El transporte de cargas peligrosas exige controles de: habilitaciones CNRT, psicofísicos, cursos obligatorios, carta de porte, etc. y requisitos de clientes.</li><li>La ausencia de un TMS corporativo unificado se presenta como una importante oportunidad de mejora.</li><li>La disciplina operativa y la conducta de los choferes influyen directamente en la percepción del cliente.</li><li>La mejora continua requiere reforzar prácticas de conducción segura, orden operativo, comunicación y cumplimiento de procesos.</li><li>La empresa avanza hacia mayor profesionalización del servicio, pero aún existen diferencias entre las flotas.</li></ul></div>
+    </div>
+  </details>
+
+  <details class='acc'>
+    <summary><span class='acc-dot'></span>Servicio de Almacenamiento</summary>
+    <div class='acc-body'>
+      <p>El servicio de almacenamiento de ZARCAM se desarrolla en un entorno operativo caracterizado por múltiples sedes, distintos tipos de mercaderías y una interacción constante con clientes de sectores exigentes (químico y agro). Los factores internos que influyen de manera directa en la calidad y seguridad del servicio son los siguientes:</p>
+      <div class='subcard'><div class='subttl'>Infraestructura y disponibilidad operativa</div><ul class='bullets'><li>Los depósitos presentan capacidades y condiciones estructurales variables, incluyendo sectores para cargas peligrosas e inflamables.</li><li>La disponibilidad de equipos críticos (auto elevadores, racks, patines, sistemas contra incendio) no es uniforme entre sedes.</li><li>En algunos centros existen limitaciones edilicias o de potencia eléctrica, que impactan continuidad y seguridad.</li></ul></div>
+      <div class='subcard'><div class='subttl'>Organización del personal y competencias</div><ul class='bullets'><li>La dotación de personal varía por sede, lo que puede generar diferencias en capacidad de respuesta.</li><li>Parte del conocimiento operativo depende de personas clave.</li><li>La capacitación en manipulación de productos peligrosos, uso de equipos y respuesta a emergencias requiere mayor estandarización.</li></ul></div>
+      <div class='subcard'><div class='subttl'>Otros</div><ul class='bullets'><li>Algunos procesos dependen aún de registros manuales, con riesgo de errores y pérdida de trazabilidad.</li><li>Determinados productos (inflamables, peligrosos, alta rotación) presentan picos de acumulación que afectan seguridad y eficiencia.</li><li>No toda la operación cuenta con sistemas que permitan control y alertas en tiempo real.</li><li>No se dispone de un WMS corporativo unificado para la totalidad de operaciones.</li><li>Los clientes exigen niveles altos de cumplimiento (trazabilidad, seguridad, documentación, OTIF).</li><li>Auditorías frecuentes obligan a mantener un estado de orden, limpieza y documentación constante.</li><li>El nivel de orden, limpieza y cumplimiento de rutinas de seguridad no es homogéneo.</li><li>La gestión de incidentes y casi‑incidentes aún tiene potencial de mejora en cuanto a sistematicidad y retroalimentación.</li></ul></div>
+    </div>
+  </details>
+</div>
+
+<div id='partes' class='page'>
+ <div class='topbar'>
+  <div><div class='section-title'>PARTES INTERESADAS</div></div>
+  <div class='nav'><button class='btn' onclick="showPage('home')">Inicio</button></div>
+ </div>
+ <div class='pi-group-title'>PARTES INTERESADAS INTERNAS</div><div class='pi-box-grid'><div class='pi-box' onclick="showPage('pi-accionistas')">ACCIONISTAS</div><div class='pi-box' onclick="showPage('pi-directores')">DIRECTORES</div><div class='pi-box' onclick="showPage('pi-colaboradores')">COLABORADORES</div></div><div class='pi-group-title'>PARTES INTERESADAS EXTERNAS</div><div class='pi-box-grid'><div class='pi-box' onclick="showPage('pi-clientes')">CLIENTES</div><div class='pi-box' onclick="showPage('pi-competencia')">COMPETENCIA</div><div class='pi-box' onclick="showPage('pi-proveedores')">PROVEEDORES</div><div class='pi-box' onclick="showPage('pi-comunidad')">COMUNIDAD</div><div class='pi-box' onclick="showPage('pi-sindicato')">SINDICATO</div><div class='pi-box' onclick="showPage('pi-estado')">ESTADO</div></div>
+</div>
+
+
+
+<div id='pi-clientes' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>CLIENTES</h1>
+  <p class='sheet-p'>(de acuerdo con el mercado servido, Zarcam posee distinto tipo de clientes, siendo en su mayoría industrias relacionadas al agro y químicas). Comunicación: Atención personalizada / Encuesta de satisfacción Eventos especiales / Casilla de reclamos de clientes. Requisitos: los mismos quedan plasmados en formulario asociado y contrato o carta oferta. Son administrados por el sector COMERCIAL y se encuentran disponibles en la intranet en el sitio asociado. Req. Clientes: Los mismos quedan plasmados en formulario asociado y contrato o carta oferta. Son administrados por el sector COMERCIAL y se encuentran disponibles en la intranet en el sitio asociado. En cuanto al circuito de actualización, el mismo se encuentra descripto en el Capítulo 6 del Manual Comercial.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>Seguridad, trazabilidad, cumplimiento de requisitos (legales yy normas, servicio confiable, rápida respuesta, propuestas, resolución de problemas, innovación, flexibilidad, mejora continua, servicios sotenibles.</p>
+ </div>
+</div>
+
+<div id='pi-competencia' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>COMPETENCIA</h1>
+  <p class='sheet-p'>(Unidad de Negocio Logística: si bien Zarcam posee sus centros operativos ubicados estratégicamente, en la actualidad existen operadores logísticos que están radicándose o tienen previsto hacerlo en la zona de interés. Esta circunstancia está directamente asociada a “la cantidad” de competidores, pero no menos importante, es la competencia desleal, con presencia de competidores que no cumplen con al menos el requisito legal de encuadre sindical, donde se presentan al menos dos circunstancias conocidas: a) trabajadores que realizan operaciones de logística encuadrados en el rubro “comercio”, y b) choferes de camión directamente sin encuadre sindical. / Unidad de Negocio Combustibles y Lubricantes: En relación con el servicio de expendio de combustibles y lubricantes mayorista, la situación presenta situaciones que impactan directamente con la rentabilidad, donde se presenta competencia desleal a través de venta “en negro” y con oferta de productos de menor calidad, ambas situaciones están asociadas a menor precio de venta. Otra situación que se presenta, es la disponibilidad de producto de Axion Energy a menor precio, siendo en esta ocasión un competidor de otra petrolera. Por último, se identifica competencia a través de los distribuidores oficiales de YPF, que no solamente comercializan combustibles y lubricantes, si no, todos los productos de la cartera general).</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>Reglas claras / posibles acuerdos</p>
+ </div>
+</div>
+
+<div id='pi-accionistas' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>ACCIONISTAS</h1>
+  <p class='sheet-p'>Sociedad del grupo. Proveen los recursos necesarios para implementación y continuo mantenimiento del SGI. Comunicación: Informe para accionistas /Memoria y Estados Contables</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>Rentabilidad económica / Sostenibilidad de la empresa / Crecimiento sustentable / Salud financiera</p>
+ </div>
+</div>
+
+<div id='pi-directores' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>DIRECTORES</h1>
+  <p class='sheet-p'>Representantes de accionistas. Establecen las Políticas y exigen su cumplimiento. Proveen recursos para el mantenimiento del SGI. Comunicación: Reunión de directorio / Memoria y Estados contables.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>Rentabilidad económica / Sostenibilidad de la empresa / Crecimiento sustentable / Salud financiera / Cumplir con las políticas y procedimientos.</p>
+ </div>
+</div>
+
+<div id='pi-colaboradores' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>COLABORADORES</h1>
+  <p class='sheet-p'>Todas aquellas personas seleccionadas y contratadas que trabajan para nuestros clientes y que hacen a la calidad del servicio que brindamos. Comunicación: Atención personalizada / Encuesta de clima laboral / Comunicaciones a través de carteleras / Buzón de sugerencias y reclamos / Reuniones / E-mails / Cursos de formación / Intranet Requisitos: los colaboradores deben cumplir con las políticas y procedimientos internos de la empresa, a su vez, la misma debe cumplir con los requisitos legales asociados.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>• Remuneración acorde al puesto de trabajo / copndiciones seguras• Reconocimiento por su trabajo / capacitación y entrenamiento• Comunicación fluida, eficaz e inclusiva / procesos claros• Beneficios / Desarrollo profesional• Flexibilidad horaria / Valores corporativos• Transparencia / Retroalimentación</p>
+ </div>
+</div>
+
+<div id='pi-proveedores' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>PROVEEDORES</h1>
+  <p class='sheet-p'>Empresas que proporcionan bienes y servicios, insumos, etc., necesarios para el desarrollo de las actividades desarrolladas. Comunicación: Atención personalizada / Sitio web / Reuniones / Relación y comunicación constante Requisitos: los proveedores deben cumplir con las obligaciones establecidas en contratos y/o carta oferta o descripción de servicios. Zarcam, debe cumplir con las condiciones establecidas en los mismos.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>• Cumplimiento del contrato / coordinación operativa• Comunicación permanente / Claridad contractual• Proveer nuevos servicios/productos• Valores corporativos / Buena y rápida atención / pagos a término.</p>
+ </div>
+</div>
+
+<div id='pi-comunidad' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>COMUNIDAD</h1>
+  <p class='sheet-p'>Personas y organizaciones ubicadas en zonas cercanas a las unidades de negocios beneficiadas por las actividades desarrollas por Zarcam. Organizaciones sociales que aportan legitimidad y presencia para trabajar conjuntamente mediante alianzas estratégicas para la inclusión y desarrollo sostenible de las actividades. Comunicación: Jornadas de capacitación y diálogo / Reuniones / Eventos / Participación en grupos específicos Se divide en: ONGs, Cámaras y Organismos de certificación. ONGs con las que Zarcam interactúa: Reciduca: requisito, firma de convenio entre las partes. AcercaRSE: requisito: aporte económico y/o de medios de transporte. Cuerpo y Alma: sin requisitos específicos. Además, se tiene relación con: •Comité Zonal de HyS Campana-Zárate: único requisito: pago de cuota de adhesión. •Red Pacto Global Argentina: único requisito: reporte anual de Comunicación de Progreso (informe de sostenibilidad). Este requisito es administrado por el Gte. Sostenibilidad. Requisitos de Cámaras: en algunos casos se debe abonar cuota societaria (CEDOL, CIQyP, CATAMP). También, algunas cámaras poseen programas de buenas prácticas a los cuales Zarcam se encuentra adherido y, por lo tanto, debe cumplir con los requisitos de certificación asociado (CEDOL, CIQyP, CASAFE), los mismos se encuentran publicados y disponibles en la intranet en el sitio CALIDAD. Son administrados por el Gte. Sostenibilidad en base a la información suministrada por las Cámaras y/u Org. de Certificación. Requisitos organismos de certificación: establecen requisitos para certificación de Normas y/o programas de buenas prácticas, los mismos se encuentran publicados y disponibles en la intranet en el sitio CALIDAD. Son administrados por el Gte. Sostenibilidad en base a la información suministrada por las Cámaras y/u Organismos de Certificación. IRAM: requisitos de certificación de las Normas ISO 9001:2015 e ISO 39001:2012. Circuito de Actualización: a) Ante cambios de requisitos, las entidades mencionadas informan a Zarcam sobre los mismos. b) El receptor debe informar al jefe SGI sobre los cambios (si es el jefe SGI, se pasa al siguiente pto.). c) El jefe SGI debe publicar la documentación asociada en intranet y efectuar una comunicación.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>• Responsabilidad y compromiso interno y hacia la sociedad• Cuidado del medioambiente / Respeto de Derechos Humanos• Cumplimiento de las normas y requisitos legales• Desarrollo sostenible / Cumplimientos de los compromisos asumidos• Colaboración para poder desarrollar su actividad• Participación permanente</p>
+ </div>
+</div>
+
+<div id='pi-sindicato' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>SINDICATO</h1>
+  <p class='sheet-p'>Asociación de trabajadores cuyo objetivo es la defensa de los intereses profesionales, económicos y laborales de los asociados. Comunicación: Reuniones permanentes con delegado. Se administran a través del jefe de RRHH. Requisitos: Convenio Colectivo de Trabajo</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>• Libertad de afiliación• Cumplimiento de la Ley de Contrato de Trabajo y demás requisitos legales asociados• Beneficios para los empleados• Valores corporativos / Trabajo Seguro / Continuidad en el trabajo</p>
+ </div>
+</div>
+
+<div id='pi-estado' class='page'>
+ <div class='topbar'><div class='nav'><button class='btn' onclick="showPage('partes')">Partes Interesadas</button></div></div>
+ <div class='sheet-clean'>
+  <h1>ESTADO</h1>
+  <p class='sheet-p'>Entidad con poder soberano para gobernar una nación dentro de una zona geográfica delimitada: MIN. TTE., CNRT, ANSV, SRT, STN, APT, DPAT, DGATC, MDUT, MGOB, MINFRAEST, SMSS, ST, Dir.Ind.Cba, Sec.Com, Sec.Ind.Com.Min, Cons.Prof.Ing.Quím, Cons.Prof.Ing.Mec, Cons.Prof.Ing.Ind, Min.Tra.Emp.Seg.Soc, Sec.Pol.Amb, Ent.Reg.Serv.Púb. Comunicación: participación en reuniones y/o conferencias. Contacto directo a través de Cámaras en donde participa el Estado a través de representantes y las empresas asociadas y/o invitadas. También, por medio de contacto directo en caso de necesidad. Además, Zarcam mantiene relación directa a través de los siguientes programas: • Ministerio de Transporte / • Transporte Inteligente (Secretaría de Eficiencia Energética / Ministerio de Transporte) Requisitos: requisitos legales aplicables. Se administran a través de asesores externos (metriz legal). Están disponibles para supervisores, jefes, gerentes y directores. En cuanto al circuito de actualización, el mismo se encuentra descripto en el PMA-03. Requisitos de programas: participación en reuniones, difusión de campañas y participación en pruebas de eficiencia energética.</p>
+  <h2>EXPECTATIVAS PRINCIPALES</h2>
+  <p class='sheet-p'>Cumplimiento de los requisitos legales aplicables / Desarrollo sostenible / Generación de nuevos puestos de trabajo / Colaboración y participación / Innovación</p>
+ </div>
+</div>
+
+<script>
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){ el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function openLink(url){
+  window.open(url,'_blank','noopener');
+}
+function filterPI(){
+  const q=(document.getElementById('piSearch').value||'').trim().toLowerCase();
+  document.querySelectorAll('#piGrid .pi-card').forEach(card=>{
+    const n=(card.getAttribute('data-name')||'').toLowerCase();
+    card.style.display = (!q || n.includes(q)) ? '' : 'none';
+  });
+}
+function clearPI(){
+  const i=document.getElementById('piSearch');
+  i.value='';
+  filterPI();
+  i.focus();
+}
+</script>
+</body>
+</html>
